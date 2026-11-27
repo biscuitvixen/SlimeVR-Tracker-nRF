@@ -4,13 +4,9 @@ name: Build & Release (XIAO + custom overlay)
 # boards/xiao_ble.overlay layered on top, then publishes the resulting UF2
 # as a GitHub Release on this fork.
 #
-# A daily `check` job compares upstream HEAD against the SHA embedded in the
-# latest release tag (xiao-<date>-<sha>) and skips the whole build when
-# upstream hasn't moved, so releases only appear when there is something new
-# to build. A build that fails leaves an `attempted-<sha>` tag behind so the
-# same broken upstream commit is not retried every day; the tag is removed
-# once a release for a newer commit succeeds. `workflow_dispatch` bypasses
-# both checks and always builds.
+# Runs only on manual dispatch, and every dispatch builds. The `check` job
+# records the upstream HEAD SHA so the release tag (xiao-<date>-<sha>)
+# names the commit that was built.
 #
 # Strategy: "overwrite-on-build" — we clone pristine upstream `main`, drop our
 # overlay file over it, and build. There is never a git merge/rebase here, so
@@ -18,13 +14,6 @@ name: Build & Release (XIAO + custom overlay)
 # that is incompatible with our overlay, the build fails loudly instead.
 
 on:
-  schedule:
-    # Daily 11:00 UTC - midday UK in summer, 11:00 in winter (cron can't
-    # follow DST), so releases land while someone is awake to notice them.
-    # The `check` job makes no-change runs cost seconds, so polling daily is
-    # cheap. NOTE: GitHub only runs `schedule` from the repo's DEFAULT branch,
-    # which is why this workflow lives on the default branch.
-    - cron: "0 11 * * *"
   workflow_dispatch:
 
 permissions:
